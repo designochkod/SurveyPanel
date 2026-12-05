@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enkätpanel</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --panel: #241b15;
+      --panel-raised: #30231a;
+      --line: #655346;
+      --text: #fff7ee;
+      --muted: #d0bfb0;
+      --orange: #ff9a42;
+      --orange-light: #ffc078;
+      --green: #b7efbd;
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 4% 0%, rgba(243, 76, 28, .25), transparent 35%),
+        radial-gradient(ellipse at 100% 18%, rgba(255, 122, 24, .2), transparent 32%),
+        linear-gradient(140deg, #17130f, #21160f 52%, #120f0d);
+    }
+
+    button, input, select { font: inherit; }
+
+    button {
+      min-height: 42px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #33271f;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease;
+      white-space: nowrap;
+    }
+
+    button:hover { border-color: var(--orange-light); background: #473021; }
+
+    :focus-visible {
+      outline: 3px solid #ffd28e;
+      outline-offset: 3px;
+    }
+
+    .app { width: min(1500px, 100%); margin: auto; padding: 32px; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 26px;
+    }
+
+    .eyebrow {
+      color: var(--orange-light);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    h1 { margin: 8px 0 7px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.04em; }
+    h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .subtitle { margin: 0; color: var(--muted); line-height: 1.6; max-width: 760px; }
+    .actions, .toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+    .primary { border: 1px solid #ffd28e; background: linear-gradient(115deg, #f45d32, #ff9a42, #ffc078); color: #24150a; font-weight: 800; }
+    .primary:hover { background: linear-gradient(115deg, #ff7048, #ffad5b, #ffd08c); }
+    .danger { color: #ffd0c5; }
+    .grid { display: grid; gap: 18px; }
+    .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 18px; }
+    .main-grid { grid-template-columns: minmax(0, 1.5fr) minmax(280px, .9fr); margin-bottom: 18px; }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(35, 27, 21, .94);
+      box-shadow: 0 16px 44px rgba(0,0,0,.2);
+    }
+
+    .metric { padding: 20px 22px; }
+    .metric-label { color: var(--muted); font-size: 13px; }
+    .metric-value { margin-top: 10px; font-size: 31px; font-weight: 800; letter-spacing: -.04em; }
+    .metric-note { margin-top: 4px; color: var(--muted); font-size: 12px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 22px 0;
+    }
+
+    .section-hint { color: var(--muted); font-size: 12px; }
+    .chart-wrap { padding: 18px 20px 20px; overflow-x: auto; }
+    .chart { width: 100%; min-width: 560px; height: 275px; display: block; }
+    .chart text { fill: #f0dfd0; font: 11px Inter, system-ui, sans-serif; }
+    .chart .axis { stroke: #78685a; stroke-width: 1; }
+    .chart .bar { fill: url(#barGradient); }
+    .chart .bar-value { fill: #fff; font-weight: 800; }
+    .chart-summary { margin: 0 20px 20px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .distribution { padding: 18px 22px 22px; }
+    .distribution-summary,
+    .distribution-empty {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .distribution-empty { margin: 0; }
+    .dist-row {
+      display: grid;
+      grid-template-columns: 72px minmax(40px, 1fr) 90px;
+      align-items: center;
+      gap: 10px;
+      margin: 11px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .dist-track { height: 10px; overflow: hidden; border-radius: 99px; background: #4a3d33; }
+    .dist-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ff7048, #ffc078); }
+    .dist-count { text-align: right; color: var(--text); white-space: nowrap; }
+
+    .table-card { overflow: hidden; }
+    .table-description { padding: 7px 22px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .toolbar { padding: 18px 22px; border-top: 1px solid var(--line); margin-top: 16px; }
+    .toolbar label { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 12px; }
+    .toolbar input, .toolbar select, .person-input, .question-input, .score-input {
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #30251e;
+      padding: 9px 11px;
+    }
+
+    .toolbar input, .toolbar select { min-height: 42px; }
+    .toolbar .search-label { flex: 1 1 200px; }
+    .toolbar .filter-label { flex: 0 1 210px; }
+    .toolbar input, .toolbar select { width: 100%; }
+    option { background: #30251e; color: var(--text); }
+
+    .table-scroll { overflow: auto; max-height: 65vh; }
+    table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    th, td { padding: 12px 14px; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #30251e;
+      color: #f0dfd0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+
+    th:first-child, td:first-child { position: sticky; left: 0; z-index: 1; background: #30251e; }
+    th:first-child { z-index: 3; }
+    tbody tr:hover td { background-color: #342820; }
+    tbody tr:hover td:first-child { background-color: #473021; }
+
+    .person-input, .question-input { width: 100%; min-width: 155px; }
+    .question-input { min-width: 200px; }
+    .question-actions { display: flex; gap: 6px; margin-top: 7px; }
+    .question-actions button { min-height: 34px; padding: 5px 8px; font-size: 11px; }
+    .score-input { width: 100px; }
+    .score-input::placeholder { color: var(--muted); opacity: 1; }
+    .empty { padding: 32px; color: var(--muted); text-align: center; }
+    .status { min-height: 22px; padding: 0 22px 15px; color: var(--green); font-size: 13px; }
+    .status.error { color: #ffd0c5; }
+    .save-state { color: var(--muted); font-size: 12px; align-self: center; padding: 5px; }
+    .save-state.saved { color: var(--green); }
+    .file-input { display: none; }
+
+    @media (max-width: 850px) {
+      .app { padding: 22px 16px; }
+      header { flex-direction: column; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .metrics { gap: 10px; }
+      .metric { padding: 16px; }
+      .metric-value { font-size: 25px; }
+      .section-head { padding: 17px 16px 0; }
+      .chart-wrap, .distribution { padding-left: 14px; padding-right: 14px; }
+      .toolbar { padding: 14px 16px; }
+      .dist-row { grid-template-columns: 64px minmax(30px, 1fr) 82px; gap: 7px; font-size: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <div class="eyebrow">Enkätanalys · översikt</div>
+        <h1>Insikter i realtid</h1>
+        <p class="subtitle">En rad per respondent och en kolumn per fråga. Ändringar sparas automatiskt i IndexedDB i den här webbläsaren. Exportera JSON om du vill spara en separat kopia.</p>
+      </div>
+      <div class="actions" aria-label="Import och export">
+        <button id="importButton" type="button">Importera JSON</button>
+        <button id="exportButton" class="primary" type="button">Exportera JSON</button>
+        <input id="fileInput" class="file-input" type="file" accept=".json,application/json" aria-label="Välj JSON-fil att importera">
+      </div>
+    </header>
+
+    <section class="grid metrics" aria-label="Sammanfattning">
+      <article class="card metric">
+        <div class="metric-label">Respondenter</div>
+        <div class="metric-value" id="respondentCount">0</div>
+        <div class="metric-note">synliga efter sökning och filter</div>
+      </article>
+      <article class="card metric">
+        <div class="metric-label">Frågor</div>
+        <div class="metric-value" id="questionCount">0</div>
+        <div class="metric-note">i undersökningen</div>
+      </article>
+      <article class="card metric">
+        <div class="metric-label">Genomsnitt</div>
+        <div class="metric-value" id="averageScore">–</div>
+        <div class="metric-note">av 10, synliga svar</div>
+      </article>
+      <article class="card metric">
+        <div class="metric-label">Svarsfrekvens</div>
+        <div class="metric-value" id="completionRate">–</div>
+        <div class="metric-note">ifyllda synliga svar</div>
+      </article>
+    </section>
+
+    <section class="grid main-grid">
+      <article class="card">
+        <div class="section-head">
+          <h2>Genomsnitt per fråga</h2>
+          <span class="section-hint">Skala 1–10</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="questionChart" class="chart" role="img" aria-labelledby="chartTitle chartDesc"></svg>
+        </div>
+        <p id="chartSummary" class="chart-summary" aria-live="polite"></p>
+      </article>
+      <article class="card">
+        <div class="section-head">
+          <h2>Värdefördelning</h2>
+          <span class="section-hint">Endast betyg med svar</span>
+        </div>
+        <div id="distribution" class="distribution" aria-label="Svarsfördelning för ifyllda värden mellan 1 och 10"></div>
+      </article>
+    </section>
+
+    <section class="card table-card" aria-labelledby="tableTitle">
+      <div class="section-head">
+        <h2 id="tableTitle">Respondenter och svar</h2>
+        <span class="section-hint" id="tableCount">0 personer</span>
+      </div>
+      <div class="table-description">Redigera namn, frågetext eller svar direkt i tabellen. Svar lämnas tomma tills de fylls i. Använd sökning och värdefilter separat.</div>
+
+      <div class="toolbar" aria-label="Sök, filtrera och hantera data">
+        <label class="search-label">Sök respondent
+          <input id="searchInput" type="search" placeholder="Skriv ett namn…" autocomplete="off">
+        </label>
+        <label class="filter-label">Filtrera personer efter svar
+          <select id="valueFilter">
+            <option value="all">Alla värden</option>
+            <option value="low">Minst ett lågt svar · 1–4</option>
+            <option value="mid">Minst ett mellansvar · 5–7</option>
+            <option value="high">Minst ett högt svar · 8–10</option>
+            <option value="unanswered">Har obesvarad fråga</option>
+          </select>
+        </label>
+        <button id="addQuestionButton" type="button">＋ Lägg till fråga</button>
+        <button id="addRespondentButton" class="primary" type="button">＋ Lägg till person</button>
+        <button id="undoButton" type="button" disabled>Ångra radering</button>
+        <span id="saveState" class="save-state" role="status" aria-live="polite">Laddar sparade data…</span>
+      </div>
+
+      <div class="table-scroll" tabindex="0" aria-label="Rullningsbar enkättabell">
+        <table id="responseTable">
+          <caption class="empty" style="text-align:left">Enkätsvar: respondenter i rader och frågor i kolumner.</caption>
+          <thead id="tableHead"></thead>
+          <tbody id="responseRows"></tbody>
+        </table>
+        <div id="emptyState" class="empty" hidden>Inga respondenter matchar sökningen och filtret.</div>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <script>
+    const initialData = {
+      schemaVersion: 1,
+      title: "Enkätundersökning",
+      scale: { min: 1, max: 10 },
+      questions: [
+        { id: "q1", text: "Hur nöjd är du med helhetsupplevelsen?" },
+        { id: "q2", text: "Hur enkelt var det att komma igång?" },
+        { id: "q3", text: "Hur tydlig var informationen?" }
+      ],
+      respondents: [
+        { id: "p1", name: "Respondent 01", answers: { q1: 9, q2: 8, q3: 7 } },
+        { id: "p2", name: "Respondent 02", answers: { q1: 7, q2: 9, q3: 6 } },
+        { id: "p3", name: "Respondent 03", answers: { q1: 10, q2: 8, q3: 8 } },
+        { id: "p4", name: "Respondent 04", answers: { q1: 6, q2: 7, q3: 5 } },
+        { id: "p5", name: "Respondent 05", answers: { q1: 8, q2: 9, q3: 8 } },
+        { id: "p6", name: "Respondent 06", answers: { q1: 4, q2: 6, q3: 7 } },
+        { id: "p7", name: "Respondent 07", answers: { q1: 9, q2: 8, q3: 9 } },
+        { id: "p8", name: "Respondent 08", answers: { q1: 7, q2: 6, q3: 8 } },
+        { id: "p9", name: "Respondent 09", answers: { q1: 8, q2: 7, q3: 6 } },
+        { id: "p10", name: "Respondent 10", answers: { q1: 5, q2: 8, q3: 7 } }
+      ]
+    };
+
+    const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+    const MAX_QUESTIONS = 500;
+    const MAX_RESPONDENTS = 10000;
+
+    let data = structuredClone(initialData);
+    let database = null;
+    let saveTimer = null;
+    let undoStack = [];
+
+    const ui = {
+      head: document.getElementById("tableHead"),
+      rows: document.getElementById("responseRows"),
+      search: document.getElementById("searchInput"),
+      filter: document.getElementById("valueFilter"),
+      empty: document.getElementById("emptyState"),
+      status: document.getElementById("status"),
+      saveState: document.getElementById("saveState"),
+      undo: document.getElementById("undoButton")
+    };
+
+    const makeId = prefix =>
+      `${prefix}-${crypto.randomUUID ? crypto.randomUUID() : Date.now() + Math.random().toString(16).slice(2)}`;
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function isValidScore(value) {
+      return value !== "" &&
+        value != null &&
+        Number.isInteger(value) &&
+        value >= 1 &&
+        value <= 10;
+    }
+
+    function validateUniqueIds(items, label) {
+      const ids = new Set();
+      for (const item of items) {
+        if (!item.id || ids.has(item.id)) {
+          throw new Error(`${label} innehåller ett saknat eller duplicerat ID.`);
+        }
+        ids.add(item.id);
+      }
+    }
+
+    function normalizeData(input) {
+      if (Array.isArray(input)) input = { responses: input };
+      if (!input || typeof input !== "object") {
+        throw new Error("JSON-formatet känns inte igen.");
+      }
+
+      if (Array.isArray(input.questions) && Array.isArray(input.respondents)) {
+        if (input.questions.length > MAX_QUESTIONS) {
+          throw new Error("Filen innehåller fler än 500 frågor.");
+        }
+        if (input.respondents.length > MAX_RESPONDENTS) {
+          throw new Error("Filen innehåller fler än 10 000 respondenter.");
+        }
+
+        const questions = input.questions.map((question, index) => {
+          if (typeof question === "string") {
+            return { id: `q-${index + 1}`, text: question.slice(0, 500) };
+          }
+          if (!question || typeof question.text !== "string") {
+            throw new Error(`Fråga ${index + 1} saknar text.`);
+          }
+          return {
+            id: String(question.id || `q-${index + 1}`),
+            text: question.text.slice(0, 500)
+          };
+        });
+
+        const respondents = input.respondents.map((person, index) => {
+          if (!person || typeof person !== "object") {
+            throw new Error(`Respondent ${index + 1} är ogiltig.`);
+          }
+
+          const answers = {};
+          for (const question of questions) {
+            const raw = person.answers?.[question.id];
+            if (raw === "" || raw == null) {
+              answers[question.id] = "";
+            } else {
+              const value = Number(raw);
+              if (!Number.isInteger(value) || value < 1 || value > 10) {
+                throw new Error(`Ogiltigt svar för respondent ${index + 1}. Värden måste vara heltal 1–10.`);
+              }
+              answers[question.id] = value;
+            }
+          }
+
+          return {
+            id: String(person.id || `p-${index + 1}`),
+            name: String(person.name || `Respondent ${String(index + 1).padStart(2, "0")}`).slice(0, 200),
+            answers
+          };
+        });
+
+        validateUniqueIds(questions, "Frågelistan");
+        validateUniqueIds(respondents, "Respondentlistan");
+
+        return {
+          schemaVersion: 1,
+          title: String(input.title || "Enkätundersökning").slice(0, 200),
+          scale: { min: 1, max: 10 },
+          questions,
+          respondents
+        };
+      }
+
+      if (Array.isArray(input.responses)) {
+        const questionsByText = new Map();
+        const peopleByName = new Map();
+
+        input.responses.forEach((response, index) => {
+          if (!response || typeof response.question !== "string" || !response.question.trim()) {
+            throw new Error(`Fråga saknas på svar ${index + 1}.`);
+          }
+          if (response.value === "" || response.value == null) {
+            throw new Error(`Ogiltigt värde på svar ${index + 1}. Värden måste vara heltal 1–10.`);
+          }
+
+          const value = Number(response.value);
+          if (!Number.isInteger(value) || value < 1 || value > 10) {
+            throw new Error(`Ogiltigt värde på svar ${index + 1}. Värden måste vara heltal 1–10.`);
+          }
+
+          const questionText = response.question.trim().slice(0, 500);
+          const personName = String(response.respondent || `Respondent ${String(index + 1).padStart(2, "0")}`)
+            .trim()
+            .slice(0, 200);
+
+          if (!questionsByText.has(questionText)) {
+            questionsByText.set(questionText, { id: makeId("q"), text: questionText });
+          }
+          if (!peopleByName.has(personName)) {
+            peopleByName.set(personName, { id: makeId("p"), name: personName, answers: {} });
+          }
+
+          const question = questionsByText.get(questionText);
+          peopleByName.get(personName).answers[question.id] = value;
+        });
+
+        const questions = [...questionsByText.values()];
+        const respondents = [...peopleByName.values()];
+
+        if (questions.length > MAX_QUESTIONS) {
+          throw new Error("Filen innehåller fler än 500 frågor.");
+        }
+        if (respondents.length > MAX_RESPONDENTS) {
+          throw new Error("Filen innehåller fler än 10 000 respondenter.");
+        }
+
+        respondents.forEach(person => questions.forEach(question => {
+          if (!(question.id in person.answers)) person.answers[question.id] = "";
+        }));
+
+        return {
+          schemaVersion: 1,
+          title: String(input.title || "Enkätundersökning").slice(0, 200),
+          scale: { min: 1, max: 10 },
+          questions,
+          respondents
+        };
+      }
+
+      throw new Error("JSON-filen måste innehålla questions och respondents, eller en äldre responses-lista.");
+    }
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) {
+          reject(new Error("IndexedDB stöds inte i den här webbläsaren."));
+          return;
+        }
+
+        const request = indexedDB.open("survey-dashboard-db", 1);
+        request.onupgradeneeded = () => {
+          if (!request.result.objectStoreNames.contains("appData")) {
+            request.result.createObjectStore("appData");
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error("Kunde inte öppna IndexedDB."));
+        request.onblocked = () => reject(new Error("Databasen är blockerad av en annan öppen flik."));
+      });
+    }
+
+    function readSavedData(db) {
+      return new Promise((resolve, reject) => {
+        const request = db.transaction("appData", "readonly").objectStore("appData").get("survey");
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error || new Error("Kunde inte läsa sparade data."));
+      });
+    }
+
+    function saveData() {
+      if (!database) {
+        ui.saveState.textContent = "Inte sparat: IndexedDB saknas";
+        ui.saveState.classList.remove("saved");
+        return;
+      }
+
+      ui.saveState.textContent = "Sparar…";
+      ui.saveState.classList.remove("saved");
+      clearTimeout(saveTimer);
+
+      saveTimer = setTimeout(() => {
+        try {
+          const transaction = database.transaction("appData", "readwrite");
+          transaction.objectStore("appData").put(data, "survey");
+          transaction.oncomplete = () => {
+            ui.saveState.textContent = "Sparat i IndexedDB";
+            ui.saveState.classList.add("saved");
+          };
+          transaction.onerror = () => {
+            ui.saveState.textContent = "Kunde inte spara";
+            ui.saveState.classList.remove("saved");
+            showStatus("Sparningen misslyckades. Exportera JSON som säkerhetskopia.", true);
+          };
+          transaction.onabort = () => {
+            ui.saveState.textContent = "Sparningen avbröts";
+            ui.saveState.classList.remove("saved");
+          };
+        } catch {
+          ui.saveState.textContent = "Kunde inte spara";
+          showStatus("Databasen kunde inte sparas. Exportera JSON som säkerhetskopia.", true);
+        }
+      }, 200);
+    }
+
+    function getVisibleRespondents() {
+      const term = ui.search.value.trim().toLocaleLowerCase("sv");
+      const filter = ui.filter.value;
+
+      return data.respondents.filter(person => {
+        const nameMatches = person.name.toLocaleLowerCase("sv").includes(term);
+        const values = data.questions.map(question => person.answers[question.id]);
+        const numericValues = values.filter(isValidScore);
+
+        let filterMatches = true;
+        if (filter === "low") filterMatches = numericValues.some(value => value >= 1 && value <= 4);
+        if (filter === "mid") filterMatches = numericValues.some(value => value >= 5 && value <= 7);
+        if (filter === "high") filterMatches = numericValues.some(value => value >= 8 && value <= 10);
+        if (filter === "unanswered") {
+          filterMatches = values.some(value => value === "" || value == null);
+        }
+
+        return nameMatches && filterMatches;
+      });
+    }
+
+    function renderTable(people) {
+      ui.head.innerHTML = `
+        <tr>
+          <th scope="col">Respondent</th>
+          ${data.questions.map((question, index) => `
+            <th scope="col">
+              <label>
+                <span>Fråga ${index + 1}</span>
+                <input class="question-input" data-question-id="${escapeHtml(question.id)}" aria-label="Redigera fråga ${index + 1}" maxlength="500" value="${escapeHtml(question.text)}">
+              </label>
+              <div class="question-actions">
+                <button type="button" class="danger" data-action="delete-question" data-id="${escapeHtml(question.id)}">Ta bort fråga ${index + 1}</button>
+              </div>
+            </th>`).join("")}
+          <th scope="col">Åtgärd</th>
+        </tr>`;
+
+      ui.rows.innerHTML = people.map(person => `
+        <tr data-person-id="${escapeHtml(person.id)}">
+          <th scope="row">
+            <label>
+              <span class="section-hint">Respondentens namn</span>
+              <input class="person-input" data-field="name" aria-label="Namn på respondent" maxlength="200" value="${escapeHtml(person.name)}">
+            </label>
+          </th>
+          ${data.questions.map((question, index) => {
+            const value = person.answers[question.id] ?? "";
+            return `<td>
+              <label>
+                <span class="section-hint">Fråga ${index + 1}, värde 1–10</span>
+                <input class="score-input" data-question-id="${escapeHtml(question.id)}" aria-label="${escapeHtml(question.text)} för ${escapeHtml(person.name)}" type="number" min="1" max="10" step="1" value="${escapeHtml(value)}" placeholder="Ej besvarad">
+              </label>
+            </td>`;
+          }).join("")}
+          <td><button type="button" class="danger" data-action="delete-person" data-id="${escapeHtml(person.id)}">Ta bort person</button></td>
+        </tr>`).join("");
+
+      ui.empty.hidden = people.length > 0;
+      document.getElementById("responseTable").hidden = data.questions.length === 0;
+      document.getElementById("tableCount").textContent = `${people.length} av ${data.respondents.length} personer`;
+    }
+
+    function renderMetrics(people) {
+      const values = getValidScores(people);
+      const possible = people.length * data.questions.length;
+      const average = values.length
+        ? values.reduce((sum, value) => sum + value, 0) / values.length
+        : null;
+      const completion = possible
+        ? Math.round(values.length / possible * 100)
+        : 0;
+
+      document.getElementById("respondentCount").textContent = people.length;
+      document.getElementById("questionCount").textContent = data.questions.length;
+      document.getElementById("averageScore").textContent = average === null ? "–" : average.toFixed(1);
+      document.getElementById("completionRate").textContent = `${completion}%`;
+    }
+
+    function getValidScores(people, questionId = null) {
+      return people.flatMap(person => {
+        const answers = questionId
+          ? [person.answers[questionId]]
+          : data.questions.map(question => person.answers[question.id]);
+
+        return answers.filter(isValidScore);
+      });
+    }
+
+    function renderChart(people) {
+      const svg = document.getElementById("questionChart");
+      const summary = document.getElementById("chartSummary");
+      const entries = data.questions.map(question => {
+        const values = getValidScores(people, question.id);
+        return {
+          text: question.text,
+          average: values.length
+            ? values.reduce((sum, value) => sum + value, 0) / values.length
+            : null,
+          count: values.length
+        };
+      });
+
+      const width = Math.max(560, entries.length * 170);
+      const height = 275;
+      const left = 42;
+      const right = 18;
+      const top = 24;
+      const bottom = 68;
+      const chartHeight = height - top - bottom;
+      const chartWidth = width - left - right;
+      const slot = entries.length ? chartWidth / entries.length : chartWidth;
+      const barWidth = Math.min(62, slot * .58);
+
+      const grid = Array.from({ length: 6 }, (_, i) => {
+        const value = i * 2;
+        const y = top + chartHeight - ((value - 1) / 9) * chartHeight;
+        return `<line class="axis" x1="${left}" y1="${y}" x2="${width - right}" y2="${y}"></line>
+          <text x="${left - 12}" y="${y + 4}" text-anchor="end">${value}</text>`;
+      }).join("");
+
+      const bars = entries.map((entry, i) => {
+        const x = left + i * slot + (slot - barWidth) / 2;
+        const label = entry.text.length > 24 ? `${entry.text.slice(0, 22)}…` : entry.text;
+
+        if (entry.average === null) {
+          return `<text x="${x + barWidth / 2}" y="${top + chartHeight - 8}" text-anchor="middle">Inga svar</text>
+            <text x="${x + barWidth / 2}" y="${top + chartHeight + 21}" text-anchor="middle">${escapeHtml(label)}</text>`;
+        }
+
+        const barHeight = ((entry.average - 1) / 9) * chartHeight;
+        const y = top + chartHeight - barHeight;
+
+        return `<rect class="bar" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="7"></rect>
+          <text class="bar-value" x="${x + barWidth / 2}" y="${Math.max(y - 8, 14)}" text-anchor="middle">${entry.average.toFixed(1)}</text>
+          <text x="${x + barWidth / 2}" y="${top + chartHeight + 21}" text-anchor="middle">${escapeHtml(label)}</text>`;
+      }).join("");
+
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.innerHTML = `
+        <title id="chartTitle">Genomsnittligt svar per fråga</title>
+        <desc id="chartDesc">Stapeldiagram över genomsnitt på en skala från 1 till 10. Textsammanfattning följer diagrammet.</desc>
+        <defs>
+          <linearGradient id="barGradient" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#f45d32"></stop>
+            <stop offset="100%" stop-color="#ffc078"></stop>
+          </linearGradient>
+        </defs>
+        ${grid}${bars}
+        ${entries.length ? "" : `<text x="${width / 2}" y="${height / 2}" text-anchor="middle">Lägg till en fråga för att visa diagrammet</text>`}`;
+
+      summary.textContent = entries.length
+        ? entries.map(entry =>
+            `${entry.text}: ${entry.average === null ? "inga svar" : `${entry.average.toFixed(1)} av 10, ${entry.count} svar`}`
+          ).join(". ")
+        : "Inga frågor att sammanställa.";
+    }
+
+    function renderDistribution(people) {
+      const container = document.getElementById("distribution");
+      const values = getValidScores(people);
+
+      if (!values.length) {
+        container.innerHTML = `<p class="distribution-empty">Inga ifyllda svar att fördela ännu.</p>`;
+        return;
+      }
+
+      const counts = Array.from({ length: 10 }, (_, index) => ({
+        value: index + 1,
+        count: values.filter(value => value === index + 1).length
+      })).filter(item => item.count > 0);
+
+      const max = Math.max(...counts.map(item => item.count));
+
+      container.innerHTML = `
+        <p class="distribution-summary">${values.length} giltiga svar, betyg 1–10.</p>
+        ${counts.map(item => {
+          const percentage = Math.round(item.count / values.length * 100);
+          return `<div class="dist-row">
+            <span class="dist-value">Betyg ${item.value}</span>
+            <div class="dist-track" role="img" aria-label="${item.count} av ${values.length} svar, ${percentage} procent, har betyg ${item.value}">
+              <div class="dist-fill" style="width:${(item.count / max) * 100}%"></div>
+            </div>
+            <span class="dist-count">${item.count} · ${percentage}%</span>
+          </div>`;
+        }).join("")}`;
+    }
+
+    function renderAnalytics() {
+      const people = getVisibleRespondents();
+      renderMetrics(people);
+      renderChart(people);
+      renderDistribution(people);
+      document.getElementById("tableCount").textContent = `${people.length} av ${data.respondents.length} personer`;
+      ui.empty.hidden = people.length > 0;
+    }
+
+    function render() {
+      const people = getVisibleRespondents();
+      renderTable(people);
+      renderMetrics(people);
+      renderChart(people);
+      renderDistribution(people);
+    }
+
+    function showStatus(message, isError = false) {
+      ui.status.textContent = message;
+      ui.status.classList.toggle("error", isError);
+      clearTimeout(showStatus.timeout);
+      showStatus.timeout = setTimeout(() => {
+        ui.status.textContent = "";
+        ui.status.classList.remove("error");
+      }, 6000);
+    }
+
+    function updateUndoButton() {
+      ui.undo.disabled = undoStack.length === 0;
+    }
+
+    function deleteQuestion(id) {
+      const question = data.questions.find(item => item.id === id);
+      if (!question) return;
+      if (!confirm(`Ta bort frågan "${question.text}" och alla respondenters svar på den?`)) return;
+
+      undoStack.push({
+        type: "question",
+        question: structuredClone(question),
+        index: data.questions.findIndex(item => item.id === id),
+        answers: data.respondents.map(person => [person.id, person.answers[id] ?? ""])
+      });
+
+      data.questions = data.questions.filter(item => item.id !== id);
+      data.respondents.forEach(person => { delete person.answers[id]; });
+      updateUndoButton();
+      render();
+      saveData();
+      showStatus("Frågan har tagits bort. Välj Ångra radering för att återställa den.");
+    }
+
+    function deletePerson(id) {
+      const person = data.respondents.find(item => item.id === id);
+      if (!person) return;
+      if (!confirm(`Ta bort ${person.name} och alla personens svar?`)) return;
+
+      undoStack.push({
+        type: "person",
+        person: structuredClone(person),
+        index: data.respondents.findIndex(item => item.id === id)
+      });
+
+      data.respondents = data.respondents.filter(item => item.id !== id);
+      updateUndoButton();
+      render();
+      saveData();
+      showStatus("Personen har tagits bort. Välj Ångra radering för att återställa.");
+    }
+
+    document.getElementById("addQuestionButton").addEventListener("click", () => {
+      if (data.questions.length >= MAX_QUESTIONS) {
+        showStatus("Det går inte att lägga till fler än 500 frågor.", true);
+        return;
+      }
+
+      const question = { id: makeId("q"), text: "Ny fråga" };
+      data.questions.push(question);
+      data.respondents.forEach(person => { person.answers[question.id] = ""; });
+      render();
+      saveData();
+      showStatus("Fråga tillagd. Redigera frågetexten direkt i tabellhuvudet.");
+      const field = ui.head.querySelector(`[data-question-id="${CSS.escape(question.id)}"]`);
+      field?.focus();
+      field?.select();
+    });
+
+    document.getElementById("addRespondentButton").addEventListener("click", () => {
+      if (data.respondents.length >= MAX_RESPONDENTS) {
+        showStatus("Det går inte att lägga till fler än 10 000 respondenter.", true);
+        return;
+      }
+
+      const person = {
+        id: makeId("p"),
+        name: `Respondent ${String(data.respondents.length + 1).padStart(2, "0")}`,
+        answers: Object.fromEntries(data.questions.map(question => [question.id, ""]))
+      };
+
+      data.respondents.push(person);
+      render();
+      saveData();
+      showStatus("Person tillagd. Fyll i personens svar i samma rad.");
+      const field = ui.rows.querySelector(`[data-person-id="${CSS.escape(person.id)}"] .person-input`);
+      field?.focus();
+      field?.select();
+    });
+
+    ui.undo.addEventListener("click", () => {
+      const last = undoStack.pop();
+      if (!last) return;
+
+      if (last.type === "person") {
+        data.respondents.splice(last.index, 0, last.person);
+      } else {
+        data.questions.splice(last.index, 0, last.question);
+        last.answers.forEach(([personId, value]) => {
+          const person = data.respondents.find(item => item.id === personId);
+          if (person) person.answers[last.question.id] = value;
+        });
+      }
+
+      updateUndoButton();
+      render();
+      saveData();
+      showStatus("Raderingen har ångrats.");
+    });
+
+    document.getElementById("responseTable").addEventListener("input", event => {
+      const target = event.target;
+      const personRow = target.closest("[data-person-id]");
+
+      if (target.matches(".question-input")) {
+        const question = data.questions.find(item => item.id === target.dataset.questionId);
+        if (!question) return;
+        question.text = target.value;
+        renderAnalytics();
+        saveData();
+        return;
+      }
+
+      if (!personRow) return;
+      const person = data.respondents.find(item => item.id === personRow.dataset.personId);
+      if (!person) return;
+
+      if (target.matches(".person-input")) {
+        person.name = target.value;
+        renderAnalytics();
+        saveData();
+        return;
+      }
+
+      if (target.matches(".score-input")) {
+        const questionId = target.dataset.questionId;
+        const raw = target.value;
+
+        if (raw === "") {
+          person.answers[questionId] = "";
+          target.setCustomValidity("");
+        } else {
+          const value = Number(raw);
+          if (!Number.isInteger(value) || value < 1 || value > 10) {
+            target.setCustomValidity("Ange ett heltal från 1 till 10, eller lämna svaret tomt.");
+            target.reportValidity();
+            return;
+          }
+          target.setCustomValidity("");
+          person.answers[questionId] = value;
+        }
+
+        renderAnalytics();
+        saveData();
+      }
+    });
+
+    document.getElementById("responseTable").addEventListener("change", event => {
+      if (event.target.matches(".question-input, .person-input")) {
+        event.target.value = event.target.value.trim();
+        const row = event.target.closest("[data-person-id]");
+
+        if (event.target.matches(".person-input") && row) {
+          const person = data.respondents.find(item => item.id === row.dataset.personId);
+          if (person) person.name = event.target.value || "Namnlös respondent";
+        }
+
+        if (event.target.matches(".question-input")) {
+          const question = data.questions.find(item => item.id === event.target.dataset.questionId);
+          if (question) question.text = event.target.value || "Namnlös fråga";
+        }
+
+        render();
+        saveData();
+      }
+    });
+
+    document.getElementById("responseTable").addEventListener("click", event => {
+      const action = event.target.dataset.action;
+      const id = event.target.dataset.id;
+      if (action === "delete-person") deletePerson(id);
+      if (action === "delete-question") deleteQuestion(id);
+    });
+
+    ui.search.addEventListener("input", render);
+    ui.filter.addEventListener("change", render);
+
+    document.getElementById("exportButton").addEventListener("click", () => {
+      const exportData = { ...data, schemaVersion: 1 };
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "enkatsvar.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showStatus("JSON-filen har exporterats.");
+    });
+
+    const fileInput = document.getElementById("fileInput");
+
+    document.getElementById("importButton").addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      try {
+        if (file.size > MAX_IMPORT_BYTES) {
+          throw new Error("Filen är större än tillåtet. Maximal storlek är 5 MB.");
+        }
+
+        const imported = JSON.parse(await file.text());
+        const normalized = normalizeData(imported);
+
+        data = normalized;
+        undoStack = [];
+        updateUndoButton();
+        render();
+        saveData();
+        showStatus(`${data.respondents.length} personer och ${data.questions.length} frågor har importerats.`);
+      } catch (error) {
+        showStatus(`Importen misslyckades: ${error.message || "Ogiltig JSON-fil."}`, true);
+      } finally {
+        fileInput.value = "";
+      }
+    });
+
+    async function start() {
+      try {
+        database = await openDatabase();
+        const savedData = await readSavedData(database);
+        if (savedData) data = normalizeData(savedData);
+        render();
+        ui.saveState.textContent = "Sparat i IndexedDB";
+        ui.saveState.classList.add("saved");
+      } catch (error) {
+        render();
+        ui.saveState.textContent = "Lokal lagring otillgänglig";
+        showStatus(`${error.message} Ändringar sparas inte automatiskt; exportera JSON för att spara en kopia.`, true);
+      }
+    }
+
+    start();
+  </script>
+</body>
+</html>
